@@ -1,13 +1,8 @@
 <?php
-include "config.php";
-session_start();
+require_once "bootstrap.php";
+ensure_logged_in();
 
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit;
-}
-
-$user_id = $_SESSION['user_id'];
+$user_id = (int) $_SESSION['user_id'];
 
 /* =====================================
    FILTER & SEARCH
@@ -15,17 +10,24 @@ $user_id = $_SESSION['user_id'];
 $search   = $_GET['search']   ?? "";
 $category = $_GET['category'] ?? "";
 $status   = $_GET['status']   ?? "";
+$sort     = $_GET['sort']     ?? "newest";
 
 $query = "SELECT * FROM todos WHERE user_id = $user_id";
 
 /* Search */
 if ($search !== "") {
-    $q = mysqli_real_escape_string($conn, $search);
+    $q = mysqli_real_escape_string($conn, trim($search));
     $query .= " AND task LIKE '%$q%'";
 }
 
 /* Category Filter */
 if ($category !== "" && $category !== "all") {
+    $allowed = ['Umum', 'Sekolah', 'Pekerjaan', 'Private'];
+    if (!in_array($category, $allowed, true)) {
+        $category = "";
+    }
+}
+if ($category !== "") {
     $c = mysqli_real_escape_string($conn, $category);
     $query .= " AND category='$c'";
 }
@@ -37,8 +39,19 @@ if ($status === "done") {
     $query .= " AND status=0";
 }
 
-$query .= " ORDER BY id DESC";
+$orderMap = [
+    "newest" => "id DESC",
+    "oldest" => "id ASC",
+    "deadline_asc" => "CASE WHEN deadline IS NULL THEN 1 ELSE 0 END, deadline ASC, id DESC",
+    "deadline_desc" => "CASE WHEN deadline IS NULL THEN 1 ELSE 0 END, deadline DESC, id DESC"
+];
+if (!isset($orderMap[$sort])) {
+    $sort = "newest";
+}
+
+$query .= " ORDER BY " . $orderMap[$sort];
 $result = mysqli_query($conn, $query);
+$filtered_count = $result ? mysqli_num_rows($result) : 0;
 
 /* =====================================
    DASHBOARD DATA
@@ -66,18 +79,30 @@ $upcoming_deadlines = mysqli_query($conn, "SELECT * FROM todos WHERE user_id = $
 <!doctype html>
 <html lang="id">
 <head>
-  <?php include 'components/header.php'; ?>
+  <?php include 'components/Header.php'; ?>
 </head>
 <body>
 
 <div class="wrap">
   <!-- SIDEBAR -->
-  <?php include 'components/sidebar.php'; ?>
+  <?php include 'components/Sidebar.php'; ?>
 
   <!-- MAIN -->
   <main class="main">
     <!-- TOPBAR -->
-    <?php include 'components/topbar.php'; ?>
+    <?php include 'components/Topbar.php'; ?>
+
+    <section class="hero-panel">
+      <div>
+        <p class="hero-eyebrow">Dasbor</p>
+        <h2>Selamat datang, <?= e($_SESSION['username'] ?? 'Pengguna') ?></h2>
+        <p class="hero-sub">Pantau progres tugas, deadline terdekat, dan bukti kerja dalam satu tempat.</p>
+      </div>
+      <div class="hero-progress">
+        <span class="hero-progress-label">Progres Mingguan</span>
+        <strong><?= $progress ?>%</strong>
+      </div>
+    </section>
 
     <!-- KPI CARDS -->
     <?php include 'components/kpi-cards.php'; ?>
@@ -88,15 +113,15 @@ $upcoming_deadlines = mysqli_query($conn, "SELECT * FROM todos WHERE user_id = $
       <?php include 'components/todo-section.php'; ?>
 
       <!-- RIGHT SIDEBAR -->
-      <div style="display: flex; flex-direction: column; gap: 24px;">
+      <div class="right-column">
         <!-- GALLERY -->
-        <?php include 'components/gallery.php'; ?>
+        <?php include 'components/Gallery.php'; ?>
 
         <!-- UPCOMING DEADLINES -->
-        <?php include 'components/deadlines.php'; ?>
+        <?php include 'components/Deadlines.php'; ?>
 
         <!-- RECENT ACTIVITY -->
-        <?php include 'components/activity.php'; ?>
+        <?php include 'components/Activity.php'; ?>
       </div>
     </div>
   </main>
@@ -111,7 +136,7 @@ $upcoming_deadlines = mysqli_query($conn, "SELECT * FROM todos WHERE user_id = $
   <span id="toast-message"></span>
 </div>
 
-///<?php include 'components/modals.php'; ?>
+<?php include 'components/Modals.php'; ?>
 
 <script src="js/script.js"></script>
 </body>

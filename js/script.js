@@ -28,7 +28,9 @@
     });
   }
 
-  overlay.addEventListener('click', closeSidebar);
+  if (overlay) {
+    overlay.addEventListener('click', closeSidebar);
+  }
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeSidebar();
@@ -73,13 +75,13 @@
     toast.className = `toast ${type}`;
     
     const icons = {
-      success: '✓',
-      error: '✗',
-      warning: '⚠',
-      info: 'ℹ'
+      success: 'OK',
+      error: 'X',
+      warning: '!',
+      info: 'i'
     };
     
-    toastIcon.textContent = icons[type] || '✓';
+    toastIcon.textContent = icons[type] || 'OK';
     toast.style.display = 'flex';
     
     // Force reflow
@@ -122,14 +124,14 @@
         const submitBtn = this.querySelector('button[type="submit"]');
         if (submitBtn && !submitBtn.disabled) {
           const originalText = submitBtn.innerHTML;
-          submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spinner"></i> Processing...';
+          submitBtn.innerHTML = '<i class="bi bi-arrow-repeat spinner"></i> Memproses...';
           submitBtn.disabled = true;
           
           setTimeout(() => {
             if (submitBtn.disabled) {
               submitBtn.innerHTML = originalText;
               submitBtn.disabled = false;
-              showToast('Request timed out. Please try again.', 'warning');
+              showToast('Permintaan habis waktu. Silakan coba lagi.', 'warning');
             }
           }, 8000);
         }
@@ -160,7 +162,7 @@
   // Task Interactions
   function initializeTaskInteractions() {
     // Task completion animation
-    document.querySelectorAll('form[action="toggle.php"]').forEach(form => {
+    document.querySelectorAll('form[action="Toggle.php"]').forEach(form => {
       form.addEventListener('submit', function(e) {
         const button = this.querySelector('button');
         const task = this.closest('.task');
@@ -241,13 +243,13 @@
     if (!file) return;
     
     if (file.size > 5 * 1024 * 1024) {
-      showToast('File size must be less than 5MB', 'error');
+      showToast('Ukuran file harus kurang dari 5MB', 'error');
       e.target.value = '';
       return;
     }
     
     if (!file.type.startsWith('image/')) {
-      showToast('Please select an image file', 'error');
+      showToast('Silakan pilih file gambar', 'error');
       e.target.value = '';
       return;
     }
@@ -347,14 +349,14 @@
     if (!file) return;
     
     if (file.size > 5 * 1024 * 1024) {
-      showToast('File size must be less than 5MB', 'error');
+      showToast('Ukuran file harus kurang dari 5MB', 'error');
       fileInput.value = '';
       if (uploadBtn) uploadBtn.disabled = true;
       return;
     }
     
     if (!file.type.startsWith('image/')) {
-      showToast('Please select an image file', 'error');
+      showToast('Silakan pilih file gambar', 'error');
       fileInput.value = '';
       if (uploadBtn) uploadBtn.disabled = true;
       return;
@@ -388,7 +390,7 @@
         const filterBtn = this.querySelector('.filter-btn');
         if (filterBtn) {
           const originalText = filterBtn.innerHTML;
-          filterBtn.innerHTML = '<i class="bi bi-funnel"></i> Applying...';
+          filterBtn.innerHTML = '<i class="bi bi-funnel"></i> Menerapkan...';
           filterBtn.disabled = true;
           
           setTimeout(() => {
@@ -458,7 +460,7 @@
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) {
       const originalText = submitBtn.dataset.originalText || submitBtn.innerHTML;
-      submitBtn.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Error';
+      submitBtn.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Gagal';
       submitBtn.style.background = 'var(--danger)';
       
       setTimeout(() => {
@@ -468,15 +470,15 @@
       }, 2000);
     }
     
-    showToast(error || 'An error occurred. Please try again.', 'error');
+    showToast(error || 'Terjadi kesalahan. Silakan coba lagi.', 'error');
   };
 
   window.copyToClipboard = async function(text) {
     try {
       await navigator.clipboard.writeText(text);
-      showToast('Copied to clipboard!', 'success', 2000);
+      showToast('Berhasil disalin ke clipboard!', 'success', 2000);
     } catch (err) {
-      showToast('Failed to copy to clipboard', 'error');
+      showToast('Gagal menyalin ke clipboard', 'error');
     }
   };
 

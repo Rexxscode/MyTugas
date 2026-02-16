@@ -1,23 +1,22 @@
 <?php
-include "config.php";
-session_start();
-if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
-    exit;
+require_once "bootstrap.php";
+ensure_logged_in();
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    app_redirect("Index.php");
 }
-$id = $_POST['id'];
-$user_id = $_SESSION['user_id'];
 
-// ambil status sekarang
-$q = mysqli_query($conn, "SELECT status FROM todos WHERE id=$id");
-$data = mysqli_fetch_assoc($q);
-$newStatus = ($data['status'] == 1) ? 0 : 1;
+verify_csrf_or_die($_POST['csrf_token'] ?? null);
 
-// Hanya toggle status task milik user yang login
-mysqli_query($conn, 
-    "UPDATE todos SET status = NOT status WHERE id=$id AND user_id=$user_id"
-);
+$id = (int) ($_POST['id'] ?? 0);
+$user_id = (int) $_SESSION['user_id'];
 
-header("Location: index.php");
-exit;
+if ($id > 0) {
+    mysqli_query(
+        $conn,
+        "UPDATE todos SET status = IF(status=1, 0, 1) WHERE id=$id AND user_id=$user_id"
+    );
+}
+
+redirect_with_message("Index.php", "success", "Status tugas diperbarui");
 ?>

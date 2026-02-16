@@ -1,13 +1,20 @@
 <?php
-include "config.php";
-session_start();
+require_once "bootstrap.php";
+ensure_logged_in();
 
-$id = $_GET['id'];
-$user_id = $_SESSION['user_id'];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    app_redirect("Index.php");
+}
 
-// Hanya hapus task milik user yang login
+verify_csrf_or_die($_POST['csrf_token'] ?? null);
+
+$id = (int) ($_POST['id'] ?? 0);
+$user_id = (int) $_SESSION['user_id'];
+
+if ($id <= 0) {
+    redirect_with_message("Index.php", "error", "Tugas tidak valid");
+}
+
 mysqli_query($conn, "DELETE FROM todos WHERE id=$id AND user_id=$user_id");
-
-header("Location: index.php");
-exit;
+redirect_with_message("Index.php", "success", "Tugas berhasil dihapus");
 ?>

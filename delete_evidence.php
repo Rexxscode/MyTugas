@@ -1,16 +1,22 @@
 <?php
-session_start();
-include "config.php";
+require_once "bootstrap.php";
+ensure_logged_in();
 
-if (!isset($_GET['id'])) {
-    header("Location: index.php");
-    exit;
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    app_redirect("Index.php");
 }
 
-$id = $_GET['id'];
+verify_csrf_or_die($_POST['csrf_token'] ?? null);
+
+$id = (int) ($_POST['id'] ?? 0);
+$user_id = (int) $_SESSION['user_id'];
+
+if ($id <= 0) {
+    redirect_with_message("Index.php", "error", "Bukti tidak valid");
+}
 
 // ambil nama file
-$q = mysqli_query($conn, "SELECT evidence_image FROM todos WHERE id=$id");
+$q = mysqli_query($conn, "SELECT evidence_image FROM todos WHERE id=$id AND user_id=$user_id");
 $data = mysqli_fetch_assoc($q);
 
 // jika ada file, hapus fisiknya
@@ -22,8 +28,7 @@ if ($data && $data['evidence_image']) {
 }
 
 // hapus dari database
-mysqli_query($conn, "UPDATE todos SET evidence_image=NULL WHERE id=$id");
+mysqli_query($conn, "UPDATE todos SET evidence_image=NULL WHERE id=$id AND user_id=$user_id");
 
-header("Location: index.php");
-exit;
+redirect_with_message("Index.php", "success", "Bukti berhasil dihapus");
 ?>

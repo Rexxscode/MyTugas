@@ -1,7 +1,7 @@
 <div class="card">
     <div class="todo-header">
-        <h4>Recent Activity</h4>
-        <small class="muted-sm">Latest updates</small>
+        <h4>Aktivitas Terbaru</h4>
+        <small class="muted-sm">Pembaruan terakhir</small>
     </div>
     
     <div class="activity-list">
@@ -18,7 +18,7 @@
             <div style="flex: 1;">
                 <div style="font-weight: 500; font-size: 14px;"><?= htmlspecialchars($activity['task']) ?></div>
                 <div class="muted-sm" style="font-size: 12px;">
-                    <?= date('M j, g:i A', strtotime($activity['created_at'])) ?>
+                    <?= date('d M, H:i', strtotime($activity['created_at'])) ?>
                 </div>
             </div>
         </div>
@@ -27,7 +27,7 @@
         } else {
             echo '<div class="empty-state" style="padding: 20px;">
                     <i class="bi bi-activity"></i>
-                    <p class="muted-sm">No recent activity</p>
+                    <p class="muted-sm">Belum ada aktivitas terbaru</p>
                   </div>';
         }
         ?>

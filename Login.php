@@ -1,35 +1,57 @@
 <?php
-include "config.php";
-session_start();
+require_once "bootstrap.php";
+
+if (!empty($_SESSION['user_id'])) {
+    app_redirect("Index.php");
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $u = $_POST['username'];
-    $p = $_POST['password'];
+    verify_csrf_or_die($_POST['csrf_token'] ?? null, "Login.php");
 
-    $cek = mysqli_query($conn, "SELECT * FROM users WHERE username='$u'");
+    $u = trim($_POST['username'] ?? '');
+    $p = trim($_POST['password'] ?? '');
+
+    if ($u === '' || $p === '') {
+        redirect_with_message("Login.php", "error", "Username dan password wajib diisi");
+    }
+
+    $uEsc = mysqli_real_escape_string($conn, $u);
+    $cek = mysqli_query($conn, "SELECT id, username, password, profile_image FROM users WHERE username='$uEsc' LIMIT 1");
     $row = mysqli_fetch_assoc($cek);
 
     if (!$row) {
-        header("Location: login.php?error=Username tidak ditemukan");
-        exit;
+        redirect_with_message("Login.php", "error", "Username atau password salah");
     }
 
-    if ($p !== $row['password']) {
-        header("Location: login.php?error=Password salah");
-        exit;
+    $dbPassword = (string) ($row['password'] ?? '');
+    $isValid = false;
+
+    if (password_get_info($dbPassword)['algo'] !== 0) {
+        $isValid = password_verify($p, $dbPassword);
+    } else {
+        $isValid = hash_equals($dbPassword, $p);
+        if ($isValid) {
+            $newHash = password_hash($p, PASSWORD_DEFAULT);
+            $newHashEsc = mysqli_real_escape_string($conn, $newHash);
+            $uid = (int) $row['id'];
+            mysqli_query($conn, "UPDATE users SET password='$newHashEsc' WHERE id=$uid");
+        }
     }
 
-    // Session yang benar
-    $_SESSION['user_id'] = $row['id'];
+    if (!$isValid) {
+        redirect_with_message("Login.php", "error", "Username atau password salah");
+    }
+
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int) $row['id'];
     $_SESSION['username'] = $row['username'];
     $_SESSION['profile_image'] = $row['profile_image'] ?? null;
 
-    header("Location: index.php");
-    exit;
+    redirect_with_message("Index.php", "success", "Login berhasil. Selamat datang kembali");
 }
 
-// Get error message from URL parameter
-$error = $_GET['error'] ?? '';
+$message = $_GET['message'] ?? '';
+$type = $_GET['type'] ?? '';
 ?>
 
 <!DOCTYPE html>
@@ -37,7 +59,10 @@ $error = $_GET['error'] ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - ToDoList App</title>
+    <title>Masuk - MyTugas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -66,7 +91,7 @@ $error = $_GET['error'] ?? '';
         }
 
         body {
-            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Manrope', 'Segoe UI', system-ui, -apple-system, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
@@ -487,23 +512,24 @@ $error = $_GET['error'] ?? '';
                 <div class="logo">
                     <i class="bi bi-check-circle-fill"></i>
                 </div>
-                <h1>Welcome To <span class="BOLD">MyTugas</span></h1>
-                <p>Login to your <span class="BOLD">MyTugas</span> account</p>
+                <h1>Selamat Datang di <span class="BOLD">MyTugas</span></h1>
+                <p>Masuk ke akun <span class="BOLD">MyTugas</span> Anda</p>
             </div>
 
             <div class="card-body">
-                <?php if (!empty($error)): ?>
-                <div class="alert alert-danger d-flex align-items-center" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    <div><?= htmlspecialchars($error) ?></div>
+                <?php if ($message !== ''): ?>
+                <div class="alert alert-<?= $type === 'success' ? 'success' : ($type === 'warning' ? 'warning' : 'danger') ?> d-flex align-items-center" role="alert">
+                    <i class="bi <?= $type === 'success' ? 'bi-check-circle-fill' : ($type === 'warning' ? 'bi-exclamation-circle-fill' : 'bi-exclamation-triangle-fill') ?> me-2"></i>
+                    <div><?= e($message) ?></div>
                 </div>
                 <?php endif; ?>
 
                 <form method="POST" id="loginForm">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <div class="form-group">
                         <label class="form-label">
                             <i class="bi bi-person"></i>
-                            Username
+                            Nama Pengguna
                         </label>
                         <div class="input-group">
                             <span class="input-group-text">
@@ -513,8 +539,8 @@ $error = $_GET['error'] ?? '';
                                 type="text" 
                                 name="username" 
                                 class="form-control"
-                                placeholder="Enter Your Username"
-                                value="<?= htmlspecialchars($_POST['username'] ?? '') ?>"
+                                placeholder="Masukkan nama pengguna"
+                                value="<?= e($_POST['username'] ?? '') ?>"
                                 required
                                 autocomplete="username">
                         </div>
@@ -523,7 +549,7 @@ $error = $_GET['error'] ?? '';
                     <div class="form-group">
                         <label class="form-label">
                             <i class="bi bi-shield-lock"></i>
-                            Password
+                            Kata Sandi
                         </label>
                         <div class="input-group">
                             <span class="input-group-text">
@@ -534,7 +560,7 @@ $error = $_GET['error'] ?? '';
                                 type="password" 
                                 name="password" 
                                 class="form-control"
-                                placeholder="Input Your Password"
+                                placeholder="Masukkan kata sandi"
                                 required
                                 autocomplete="current-password">
                             <button type="button" class="password-toggle" id="passwordToggle">
@@ -545,12 +571,12 @@ $error = $_GET['error'] ?? '';
 
                     <button type="submit" class="btn btn-login">
                         <i class="bi bi-box-arrow-in-right me-2"></i>
-                        Login
+                        Masuk
                     </button>
 
                     <div class="register-link">
-                        Don't have an Account? 
-                        <a href="register.php">Register Here</a>
+                        Belum punya akun?
+                        <a href="Register.php">Daftar di sini</a>
                     </div>
                 </form>
             </div>

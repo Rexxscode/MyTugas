@@ -1,12 +1,22 @@
+<?php
+require_once "bootstrap.php";
+if (!empty($_SESSION['user_id'])) {
+    app_redirect("Index.php");
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
-     <meta charset="UTF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register ToDoList</title>
+    <title>Daftar - MyTugas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
     <style>
         body {
@@ -16,7 +26,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            font-family: "Poppins", sans-serif;
+            font-family: "Manrope", sans-serif;
         }
 
         .register-card {
@@ -101,22 +111,23 @@
 
 <div class="register-card">
     <div class="register-header">
-        <h3>Register</h3>
+        <h3>Daftar</h3>
         <small style="opacity:0.8">Buat akun ToDoList</small>
     </div>
 
     <div class="card-body">
 
-        <?php if (!empty($_GET['error'])): ?>
-        <div class="alert alert-danger p-2 text-center">
-            <?= $_GET['error'] ?>
+        <?php if (!empty($_GET['message'])): ?>
+        <div class="alert alert-<?= ($_GET['type'] ?? '') === 'success' ? 'success' : 'danger' ?> p-2 text-center">
+            <?= e($_GET['message']) ?>
         </div>
         <?php endif; ?>
 
-        <form method="POST" action="proses_register.php">
+        <form method="POST" action="Proses_Register.php">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
             <div class="mb-3">
-                <label class="form-label">Username</label>
+                <label class="form-label">Nama Pengguna</label>
                 <div class="input-group">
                     <span class="input-group-text">
                         <i class="bi bi-person"></i>
@@ -126,7 +137,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Password</label>
+                <label class="form-label">Kata Sandi</label>
                 <div class="input-group">
                     <span class="input-group-text">
                         <i class="bi bi-lock"></i>
@@ -138,19 +149,17 @@
                 </div>
             </div>
 
-            <button class="btn btn-primary w-100 mt-2">Register</button>
+            <button class="btn btn-primary w-100 mt-2">Daftar</button>
 
             <div class="text-center mt-3">
                 Sudah punya akun?
-                <a href="login.php">Login</a>
+                <a href="Login.php">Masuk</a>
             </div>
 
         </form>
 
     </div>
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.js"></script>
 
 <script>
 document.getElementById("showBtn").onclick = function () {

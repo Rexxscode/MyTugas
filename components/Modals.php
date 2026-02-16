@@ -1,5 +1,5 @@
-<!-- Profile Modal - Enhanced -->
-<div class="modal fade" id="modalProfile" tabindex="-1" aria-hidden="true">
+﻿<!-- Profile Modal - Enhanced -->
+<div class="modal fade profile-modal" id="modalProfile" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
@@ -8,29 +8,30 @@
                         <i class="bi bi-person-gear"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title">Edit Profile</h5>
-                        <p class="modal-subtitle">Update your personal information</p>
+                        <h5 class="modal-title">Edit Profil</h5>
+                        <p class="modal-subtitle">Perbarui informasi pribadi Anda</p>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Tutup">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
             
             <form action="update_profile.php" method="POST" enctype="multipart/form-data" class="modal-form">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <div class="modal-body">
                     <!-- Current Profile Preview -->
                     <div class="profile-preview-section">
                         <div class="profile-preview">
                             <div class="profile-avatar-preview">
-                                <img id="profilePreview" src="<?= htmlspecialchars($_SESSION['profile_image'] ? 'uploads/profile/' . $_SESSION['profile_image'] : 'uploads/profile/default.png') ?>" alt="Current profile">
+                                <img id="profilePreview" src="<?= e($_SESSION['profile_image'] ? 'uploads/profile/' . $_SESSION['profile_image'] : 'uploads/profile/default.png') ?>" alt="Profil saat ini">
                                 <div class="avatar-overlay">
                                     <i class="bi bi-camera"></i>
                                 </div>
                             </div>
                             <div class="profile-info">
-                                <h6><?= htmlspecialchars($_SESSION['username'] ?? 'User') ?></h6>
-                                <span class="text-muted">Click image to change</span>
+                                <h6><?= e($_SESSION['username'] ?? 'Pengguna') ?></h6>
+                                <span class="text-muted">Klik gambar untuk mengganti</span>
                             </div>
                         </div>
                     </div>
@@ -40,31 +41,31 @@
                         <div class="form-group">
                             <label class="form-label">
                                 <i class="bi bi-person"></i>
-                                Username
+                                Nama Pengguna
                             </label>
                             <div class="input-group">
                                 <input type="text" name="username" class="form-control" 
-                                       value="<?= htmlspecialchars($_SESSION['username'] ?? '') ?>" 
-                                       placeholder="Enter your username" required>
+                                       value="<?= e($_SESSION['username'] ?? '') ?>" 
+                                       placeholder="Masukkan nama pengguna" required>
                                 <span class="input-icon">
                                     <i class="bi bi-check-lg text-success"></i>
                                 </span>
                             </div>
-                            <div class="form-hint">This will be displayed to other users</div>
+                            <div class="form-hint">Nama ini akan ditampilkan ke pengguna lain</div>
                         </div>
 
                         <!-- Profile Image Upload -->
                         <div class="form-group">
                             <label class="form-label">
                                 <i class="bi bi-image"></i>
-                                Profile Image
+                                Foto Profil
                             </label>
                             <div class="file-upload-area" id="fileUploadArea">
                                 <div class="file-upload-content">
                                     <i class="bi bi-cloud-arrow-up"></i>
                                     <div class="file-upload-text">
-                                        <span class="file-upload-title">Click to upload</span>
-                                        <span class="file-upload-subtitle">JPG, PNG, GIF (Max 5MB)</span>
+                                        <span class="file-upload-title">Klik untuk unggah</span>
+                                        <span class="file-upload-subtitle">JPG, PNG, GIF (Maks 5MB)</span>
                                     </div>
                                 </div>
                                 <input type="file" name="profile_image" class="file-upload-input" 
@@ -77,19 +78,19 @@
                         <div class="form-group">
                             <label class="form-label">
                                 <i class="bi bi-info-circle"></i>
-                                Additional Information
+                                Informasi Tambahan
                             </label>
                             <div class="info-grid">
                                 <div class="info-item">
-                                    <span class="info-label">Member since</span>
-                                    <span class="info-value"><?= date('M Y', strtotime('-'.rand(1,12).' months')) ?></span>
+                                    <span class="info-label">Status akun</span>
+                                    <span class="info-value">Anggota aktif</span>
                                 </div>
                                 <div class="info-item">
-                                    <span class="info-label">Total Tasks</span>
+                                    <span class="info-label">Total Tugas</span>
                                     <span class="info-value"><?= $total ?></span>
                                 </div>
                                 <div class="info-item">
-                                    <span class="info-label">Completed</span>
+                                    <span class="info-label">Selesai</span>
                                     <span class="info-value"><?= $done ?></span>
                                 </div>
                             </div>
@@ -101,11 +102,11 @@
                     <div class="footer-actions">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             <i class="bi bi-x-circle"></i>
-                            Cancel
+                            Batal
                         </button>
                         <button type="submit" class="btn btn-primary">
                             <i class="bi bi-check-lg"></i>
-                            Save Changes
+                            Simpan Perubahan
                         </button>
                     </div>
                 </div>
@@ -130,16 +131,17 @@ while ($row = mysqli_fetch_assoc($result)):
                         <i class="bi bi-pencil-square"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title">Edit Task</h5>
-                        <p class="modal-subtitle">Update task details</p>
+                        <h5 class="modal-title">Ubah Tugas</h5>
+                        <p class="modal-subtitle">Perbarui detail tugas</p>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Tutup">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
             
-            <form action="update.php" method="POST" class="modal-form">
+            <form action="Update.php" method="POST" class="modal-form">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <div class="modal-body">
                     <input type="hidden" name="id" value="<?= $row['id'] ?>">
                     
@@ -147,34 +149,34 @@ while ($row = mysqli_fetch_assoc($result)):
                         <div class="form-group">
                             <label class="form-label">
                                 <i class="bi bi-card-text"></i>
-                                Task Name
+                                Nama Tugas
                             </label>
                             <input type="text" name="task" class="form-control" 
-                                   value="<?= htmlspecialchars($row['task']) ?>" 
-                                   placeholder="Enter task name" required>
+                                   value="<?= e($row['task']) ?>" 
+                                   placeholder="Masukkan nama tugas" required>
                         </div>
                         
                         <div class="form-group">
                             <label class="form-label">
                                 <i class="bi bi-tag"></i>
-                                Category
+                                Kategori
                             </label>
                             <select name="category" class="form-control select-custom">
                                 <option value="Umum" <?= $row['category']=="Umum"?'selected':'' ?>>Umum</option>
                                 <option value="Sekolah" <?= $row['category']=="Sekolah"?'selected':'' ?>>Sekolah</option>
                                 <option value="Pekerjaan" <?= $row['category']=="Pekerjaan"?'selected':'' ?>>Pekerjaan</option>
-                                <option value="Private" <?= $row['category']=="Private"?'selected':'' ?>>Private</option>
+                                <option value="Private" <?= $row['category']=="Private"?'selected':'' ?>>Pribadi</option>
                             </select>
                         </div>
                         
                         <div class="form-group">
                             <label class="form-label">
                                 <i class="bi bi-calendar"></i>
-                                Deadline
+                                Batas Waktu
                             </label>
                             <input type="date" name="deadline" class="form-control" 
                                    value="<?= $row['deadline'] ?>">
-                            <div class="form-hint">Leave empty for no deadline</div>
+                            <div class="form-hint">Kosongkan jika tidak ada batas waktu</div>
                         </div>
                     </div>
                 </div>
@@ -183,11 +185,11 @@ while ($row = mysqli_fetch_assoc($result)):
                     <div class="footer-actions">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             <i class="bi bi-x-circle"></i>
-                            Cancel
+                            Batal
                         </button>
                         <button type="submit" class="btn btn-primary">
                             <i class="bi bi-check-lg"></i>
-                            Update Task
+                            Perbarui Tugas
                         </button>
                     </div>
                 </div>
@@ -206,31 +208,32 @@ while ($row = mysqli_fetch_assoc($result)):
                         <i class="bi bi-cloud-arrow-up"></i>
                     </div>
                     <div>
-                        <h5 class="modal-title">Upload Evidence</h5>
-                        <p class="modal-subtitle">Add proof for: <?= htmlspecialchars($row['task']) ?></p>
+                        <h5 class="modal-title">Unggah Bukti</h5>
+                        <p class="modal-subtitle">Tambahkan bukti untuk: <?= e($row['task']) ?></p>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Tutup">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
             
             <form action="upload_evidence.php" method="POST" enctype="multipart/form-data" class="modal-form">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <div class="modal-body">
                     <input type="hidden" name="id" value="<?= $row['id'] ?>">
                     
                     <div class="form-group">
                         <label class="form-label">
                             <i class="bi bi-file-image"></i>
-                            Select Evidence Image
+                            Pilih Gambar Bukti
                         </label>
                         
                         <div class="evidence-upload-area" id="evidenceUploadArea<?= $row['id'] ?>">
                             <div class="evidence-upload-content">
                                 <i class="bi bi-cloud-arrow-up-fill"></i>
                                 <div class="evidence-upload-text">
-                                    <span class="evidence-upload-title">Drop image here or click to browse</span>
-                                    <span class="evidence-upload-subtitle">Supports: JPG, PNG, GIF • Max: 5MB</span>
+                                    <span class="evidence-upload-title">Tarik gambar ke sini atau klik untuk memilih</span>
+                                    <span class="evidence-upload-subtitle">Format: JPG, PNG, GIF - Maks: 5MB</span>
                                 </div>
                             </div>
                             <input type="file" name="evidence" class="evidence-upload-input" 
@@ -241,12 +244,12 @@ while ($row = mysqli_fetch_assoc($result)):
                         <div class="evidence-preview" id="evidencePreview<?= $row['id'] ?>"></div>
                         
                         <div class="upload-guidelines">
-                            <h6>Upload Guidelines:</h6>
+                            <h6>Panduan Unggah:</h6>
                             <ul>
-                                <li>Clear, readable images only</li>
-                                <li>Maximum file size: 5MB</li>
-                                <li>Supported formats: JPG, PNG, GIF</li>
-                                <li>Image will be visible in gallery</li>
+                                <li>Gunakan gambar yang jelas dan mudah dibaca</li>
+                                <li>Ukuran file maksimal: 5MB</li>
+                                <li>Format yang didukung: JPG, PNG, GIF</li>
+                                <li>Gambar akan tampil di galeri</li>
                             </ul>
                         </div>
                     </div>
@@ -256,11 +259,11 @@ while ($row = mysqli_fetch_assoc($result)):
                     <div class="footer-actions">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             <i class="bi bi-x-circle"></i>
-                            Cancel
+                            Batal
                         </button>
                         <button type="submit" class="btn btn-primary" id="uploadBtn<?= $row['id'] ?>" disabled>
                             <i class="bi bi-cloud-arrow-up"></i>
-                            Upload Evidence
+                            Unggah Bukti
                         </button>
                     </div>
                 </div>
